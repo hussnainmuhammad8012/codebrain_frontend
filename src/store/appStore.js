@@ -11,9 +11,8 @@ const useAppStore = create((set, get) => ({
 
   nodes: [],
   edges: [],
-  stats: null,
-  metadata: null,
   techStack: {},
+  portals: [], // Actual project root names
 
   selectedNodeId: null,
   selectedNodeData: null,
@@ -41,20 +40,34 @@ const useAppStore = create((set, get) => ({
   // Architecture Decisions
   decisions: [],
 
+  // Perspective Engine
+  activePerspective: 'dependency',
+  perspectiveData: null,
+  perspectiveLoading: false,
+  perspectiveList: [],
+
   // New UI states
   isCanvasExpanded: false,
   isChatOpen: false,
   codeModalData: null,
   canvasSubMode: 'full', // 'active' or 'full'
+  focusedProject: null, // Project name to filter by
 
+  setPortals: (portals) => set({ portals }),
+  setFocusedProject: (name) => set({ focusedProject: name }),
   setCanvasExpanded: (val) => set({ isCanvasExpanded: val }),
   setChatOpen: (val) => set({ isChatOpen: val }),
   setCodeModalData: (data) => set({ codeModalData: data }),
   setCanvasSubMode: (mode) => set({ canvasSubMode: mode }),
 
+  setActivePerspective: (id) => set({ activePerspective: id }),
+  setPerspectiveData: (data) => set({ perspectiveData: data, perspectiveLoading: false }),
+  setPerspectiveLoading: (val) => set({ perspectiveLoading: val }),
+  setPerspectiveList: (list) => set({ perspectiveList: list }),
+
   setLoading: (val) => set({ isLoading: val }),
 
-  setProjectLoaded: (projectId, projectPath, projectName, sourceType = 'local', status = '', goal = '') => set({
+  setProjectLoaded: (projectId, projectPath, projectName, sourceType = 'local', status = '', goal = '', portals = []) => set({
     projectLoaded: true,
     projectId,
     projectPath,
@@ -62,6 +75,7 @@ const useAppStore = create((set, get) => ({
     sourceType,
     status,
     goal,
+    portals,
     isLoading: false,
     loadError: null,
   }),

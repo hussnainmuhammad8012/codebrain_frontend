@@ -1,12 +1,12 @@
 import { useState, useRef } from 'react';
-import { FolderOpen, Github, Upload, Loader, Link } from 'lucide-react';
+import { FolderOpen, Github, Upload, Loader, Link, Zap, X } from 'lucide-react';
 import useAppStore from '../../store/appStore';
 import { useGraph } from '../../hooks/useGraph';
 import './LoadProject.css';
 
 export default function LoadProject() {
   const [activeTab, setActiveTab] = useState('local');
-  const [localPath, setLocalPath] = useState('');
+  const [localPaths, setLocalPaths] = useState(['']);
   const [githubUrl, setGithubUrl] = useState('');
   const fileInputRef = useRef(null);
 
@@ -15,8 +15,27 @@ export default function LoadProject() {
 
   function handleLocalSubmit(e) {
     e.preventDefault();
-    if (!localPath.trim()) return;
-    loadProject(localPath.trim());
+    const validPaths = localPaths.map(p => p.trim()).filter(Boolean);
+    if (validPaths.length === 0) return;
+    loadProject(validPaths.join(','));
+  }
+
+  function addPathField() {
+    setLocalPaths([...localPaths, '']);
+  }
+
+  function updatePathField(index, value) {
+    const newPaths = [...localPaths];
+    newPaths[index] = value;
+    setLocalPaths(newPaths);
+  }
+
+  function removePathField(index) {
+    if (localPaths.length > 1) {
+      setLocalPaths(localPaths.filter((_, i) => i !== index));
+    } else {
+      setLocalPaths(['']);
+    }
   }
 
   function handleGithubSubmit(e) {
@@ -77,23 +96,46 @@ export default function LoadProject() {
 
         {activeTab === 'local' && (
           <form onSubmit={handleLocalSubmit} className="load-form">
-            <label>Project Path</label>
-            <div className="path-input-wrapper">
-              <FolderOpen size={14} className="path-icon" />
-              <input
-                type="text"
-                value={localPath}
-                onChange={e => setLocalPath(e.target.value)}
-                placeholder="D:\projects\my-app or /home/user/my-project"
-                className="path-input"
-                disabled={isLoading}
-              />
+            <label>Project Portals (Root Directories)</label>
+            <div className="paths-list">
+              {localPaths.map((pathStr, index) => (
+                <div key={index} className="path-input-wrapper multi-path-row">
+                  <FolderOpen size={14} className="path-icon" />
+                  <input
+                    type="text"
+                    value={pathStr}
+                    onChange={e => updatePathField(index, e.target.value)}
+                    placeholder="e.g. D:\my-project\backend"
+                    className="path-input"
+                    disabled={isLoading}
+                  />
+                  <button 
+                    type="button" 
+                    className="remove-path-btn" 
+                    onClick={() => removePathField(index)}
+                    disabled={isLoading}
+                    title="Remove Path"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
             </div>
-            <button type="submit" disabled={isLoading || !localPath.trim()} className="load-btn">
+            
+            <button 
+              type="button" 
+              className="add-path-btn" 
+              onClick={addPathField}
+              disabled={isLoading}
+            >
+              + Add Another Repository / Portal
+            </button>
+
+            <button type="submit" disabled={isLoading || localPaths.every(p => !p.trim())} className="load-btn">
               {isLoading ? (
-                <><Loader size={14} className="spin" /> Scanning...</>
+                <><Loader size={14} className="spin" /> Scanning Workspace...</>
               ) : (
-                <><FolderOpen size={14} /> Load Project</>
+                <><Zap size={14} /> Analyze Multi-Portal Workspace</>
               )}
             </button>
           </form>

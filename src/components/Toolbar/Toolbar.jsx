@@ -18,7 +18,7 @@ export default function Toolbar() {
     searchQuery, setSearchQuery, setLayoutName, layoutName,
     status, goal, gatewayStatus, lastProviderUsed,
     isCanvasExpanded, setCanvasExpanded, isChatOpen, setChatOpen,
-    selectedNodeData, impactData
+    selectedNodeData, impactData, nodes, focusedProject, setFocusedProject, portals
   } = useAppStore();
   const { fetchGraph, updateProjectInfo, downloadBrain, fetchGatewayStatus, resetGateway } = useGraph();
 
@@ -74,23 +74,31 @@ export default function Toolbar() {
             <span className={`source-badge source-${sourceType}`}>
               {sourceLabel[sourceType] || 'Local'}
             </span>
+            
+            {/* Portal Selector - only show if there are actual multiple repos loaded */}
+            {projectLoaded && portals && portals.length > 1 && (
+               <div className="portal-selector-wrapper">
+                 <select 
+                   value={focusedProject || ''} 
+                   onChange={(e) => setFocusedProject(e.target.value || null)}
+                   className="portal-select"
+                 >
+                   <option value="">Global Ecosystem</option>
+                   {portals.map(p => (
+                     <option key={p} value={p}>{p} (Portal)</option>
+                   ))}
+                 </select>
+               </div>
+            )}
+
             {stats && (
               <>
-                <span className="stats-badge">
-                  {stats.totalFiles} files | {stats.totalEdges} links
+                <span className="stats-badge hide-mobile">
+                  {!focusedProject 
+                    ? `${nodes.length} files` 
+                    : `${nodes.filter(n => n.id.startsWith(focusedProject + '/')).length} files`
+                  }
                 </span>
-                {stats.languages && (
-                  <span className="lang-badges">
-                    {Object.entries(stats.languages).slice(0, 5).map(([lang, count]) => (
-                      <span
-                        key={lang}
-                        className="lang-dot"
-                        style={{ backgroundColor: langColors[lang] || '#888' }}
-                        title={`${lang}: ${count} files`}
-                      />
-                    ))}
-                  </span>
-                )}
               </>
             )}
           </>

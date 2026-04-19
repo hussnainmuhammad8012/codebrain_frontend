@@ -5,6 +5,7 @@ import NodePanel from './components/NodePanel/NodePanel';
 import ChatPanel from './components/ChatPanel/ChatPanel';
 import LoadProject from './components/LoadProject/LoadProject';
 import CodeViewModal from './components/CodeViewModal/CodeViewModal';
+import PerspectiveBar from './components/PerspectiveBar/PerspectiveBar';
 import useAppStore from './store/appStore';
 import { useWebSocket } from './hooks/useWebSocket';
 
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <div className="app">
       <Toolbar />
+      <PerspectiveBar />
       <div className="main-area">
         <div className={`canvas-and-chat ${isCanvasExpanded ? 'expanded' : ''}`}>
           <GraphCanvas />
@@ -30,3 +32,4 @@ export default function App() {
     </div>
   );
 }
+

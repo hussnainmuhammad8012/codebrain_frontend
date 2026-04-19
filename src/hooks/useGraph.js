@@ -7,6 +7,7 @@ export function useGraph() {
     setSelectedNodeData, setImpactData, setImpactLoading, selectNode,
     projectId, setProjectInfo, setTechStack, setGatewayStatus,
     setActiveSession, setSessionHistory, setDecisions,
+    setPerspectiveList, setPerspectiveData, setPerspectiveLoading, setActivePerspective,
   } = useAppStore();
 
   const updateProjectInfo = useCallback(async (status, goal) => {
@@ -65,19 +66,21 @@ export function useGraph() {
     }
   }, [setGraphData]);
 
-  const loadProject = useCallback(async (projectPath) => {
+  const loadProject = useCallback(async (projectPathInput) => {
     setLoading(true);
     setLoadError(null);
     try {
+      const paths = projectPathInput.split(',').map(p => p.trim()).filter(Boolean);
+      
       const res = await fetch('/api/project/load', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectPath }),
+        body: JSON.stringify({ projectPaths: paths }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load project');
 
-      setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal);
+      setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal, data.portals);
       if (data.techStack) setTechStack(data.techStack);
       await fetchGraph();
     } catch (e) {
@@ -97,7 +100,7 @@ export function useGraph() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to clone repository');
 
-      setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal);
+      setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal, [data.projectName]);
       if (data.techStack) setTechStack(data.techStack);
       await fetchGraph();
     } catch (e) {
@@ -116,7 +119,7 @@ export function useGraph() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to upload project');
 
-      setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal);
+      setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal, [data.projectName]);
       if (data.techStack) setTechStack(data.techStack);
       await fetchGraph();
     } catch (e) {
@@ -130,7 +133,7 @@ export function useGraph() {
       if (!res.ok) return;
       const data = await res.json();
       if (data.loaded) {
-        setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal);
+        setProjectLoaded(data.projectId, data.projectPath, data.projectName, data.sourceType, data.status, data.goal, data.portals);
         if (data.techStack) setTechStack(data.techStack);
         await fetchGraph();
       }
@@ -256,6 +259,36 @@ export function useGraph() {
     }
   }, [fetchDecisions]);
 
+  const fetchPerspectives = useCallback(async () => {
+    try {
+      const res = await fetch('/api/perspectives');
+      if (!res.ok) return;
+      const data = await res.json();
+      setPerspectiveList(data.perspectives || []);
+    } catch (e) {
+      console.error('Fetch perspectives error:', e);
+    }
+  }, [setPerspectiveList]);
+
+  const fetchPerspectiveData = useCallback(async (perspectiveId) => {
+    setPerspectiveLoading(true);
+    setActivePerspective(perspectiveId);
+    try {
+      const res = await fetch(`/api/perspectives/${perspectiveId}`);
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Failed to load perspective');
+      }
+      const data = await res.json();
+      setPerspectiveData(data);
+      // Also update main graph data so canvas renders the perspective nodes/edges
+      setGraphData(data.nodes, data.edges, data.stats, data.metadata);
+    } catch (e) {
+      console.error('Fetch perspective data error:', e);
+      setPerspectiveData(null);
+    }
+  }, [setPerspectiveLoading, setActivePerspective, setPerspectiveData, setGraphData]);
+
   return {
     loadProject, loadFromGithub, uploadProject,
     fetchGraph, selectNodeAndFetch, fetchImpact,
@@ -263,5 +296,6 @@ export function useGraph() {
     fetchGatewayStatus, resetGateway,
     createSession, fetchActiveSessions, fetchSessionHistory,
     addDecision, fetchDecisions, removeDecision,
+    fetchPerspectives, fetchPerspectiveData,
   };
 }

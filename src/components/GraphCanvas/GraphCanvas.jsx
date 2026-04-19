@@ -12,7 +12,7 @@ export default function GraphCanvas() {
   const containerRef = useRef(null);
   const cyRef = useRef(null);
 
-  const { nodes, edges, selectedNodeId, impactData, layoutName, searchResults, searchQuery, isCanvasExpanded } = useAppStore();
+  const { nodes, edges, selectedNodeId, impactData, layoutName, searchResults, searchQuery, isCanvasExpanded, focusedProject } = useAppStore();
   const { selectNodeAndFetch, fetchImpact } = useGraph();
 
   const [tooltip, setTooltip] = useState({ visible: false, x: 0, y: 0, content: '' });
@@ -103,7 +103,9 @@ export default function GraphCanvas() {
 
     const cy = cyRef.current;
 
-    const cyNodes = nodes.map(node => ({
+    const cyNodes = nodes
+      .filter(node => !focusedProject || node.id.startsWith(focusedProject + '/'))
+      .map(node => ({
       data: {
         id: node.id,
         label: node.label,
@@ -113,15 +115,40 @@ export default function GraphCanvas() {
         group: node.group,
         domain: node.domain || 'core',
         bridgeScore: node.bridgeScore || 0,
+        // Perspective-specific fields
+        layer: node.layer,
+        layerColor: node.layerColor,
+        portal: node.portal,
+        portalColor: node.portalColor,
+        dataRole: node.dataRole,
+        dataRoleColor: node.dataRoleColor,
+        riskScore: node.riskScore || 0,
+        riskColor: node.riskColor,
+        dangerScore: node.dangerScore || 0,
+        securityRole: node.securityRole,
+        stateRole: node.stateRole,
+        isCommunicator: node.isCommunicator,
+        changeFrequency: node.changeFrequency || 0,
+        perspectiveType: node.perspectiveType,
       },
     }));
 
-    const cyEdges = edges.map(edge => ({
+    const cyEdges = edges
+      .filter(edge => {
+        if (!focusedProject) return true;
+        // In focus mode, both source and target must belong to the portal
+        const prefix = focusedProject + '/';
+        return edge.source.startsWith(prefix) && edge.target.startsWith(prefix);
+      })
+      .map(edge => ({
       data: {
         id: edge.id,
         source: edge.source,
         target: edge.target,
         type: edge.type,
+        isViolation: edge.isViolation,
+        isCrossPortal: edge.isCrossPortal,
+        perspectiveType: edge.perspectiveType,
       },
     }));
 
@@ -129,7 +156,7 @@ export default function GraphCanvas() {
     cy.add([...cyNodes, ...cyEdges]);
 
     runLayout(cy, layoutName);
-  }, [nodes, edges]);
+  }, [nodes, edges, focusedProject]);
 
   useEffect(() => {
     if (!cyRef.current || !nodes.length) return;

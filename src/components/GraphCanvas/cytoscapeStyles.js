@@ -199,4 +199,136 @@ export const cytoscapeStylesheet = [
       'shadow-opacity': 0.5,
     },
   },
+  // === Architecture Perspective ===
+  {
+    selector: 'node[layer = "presentation"]',
+    style: { 'background-color': '#1e3a5f', 'border-color': '#3b82f6', 'shadow-blur': 10, 'shadow-color': '#3b82f6', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[layer = "businessLogic"]',
+    style: { 'background-color': '#2d1f5e', 'border-color': '#8b5cf6', 'shadow-blur': 10, 'shadow-color': '#8b5cf6', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[layer = "dataAccess"]',
+    style: { 'background-color': '#0f3d2e', 'border-color': '#10b981', 'shadow-blur': 10, 'shadow-color': '#10b981', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[layer = "infrastructure"]',
+    style: { 'background-color': '#3d2f0f', 'border-color': '#f59e0b', 'shadow-blur': 10, 'shadow-color': '#f59e0b', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'edge[?isViolation]',
+    style: { 'line-color': '#ef4444', 'target-arrow-color': '#ef4444', 'width': 3, 'opacity': 1, 'line-style': 'dashed', 'shadow-blur': 10, 'shadow-color': '#ef4444', 'shadow-opacity': 0.5 },
+  },
+  // === Portal Perspective ===
+  {
+    selector: 'node[portal = "admin"]',
+    style: { 'background-color': '#3b1111', 'border-color': '#ef4444', 'shadow-blur': 10, 'shadow-color': '#ef4444', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[portal = "user"]',
+    style: { 'background-color': '#111e3b', 'border-color': '#3b82f6', 'shadow-blur': 10, 'shadow-color': '#3b82f6', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[portal = "employee"]',
+    style: { 'background-color': '#2d1150', 'border-color': '#8b5cf6', 'shadow-blur': 10, 'shadow-color': '#8b5cf6', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[portal = "partner"]',
+    style: { 'background-color': '#3d2f0f', 'border-color': '#f59e0b', 'shadow-blur': 10, 'shadow-color': '#f59e0b', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[portal = "public"]',
+    style: { 'background-color': '#0f3d1e', 'border-color': '#22c55e', 'shadow-blur': 10, 'shadow-color': '#22c55e', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'edge[?isCrossPortal]',
+    style: { 'line-color': '#f59e0b', 'target-arrow-color': '#f59e0b', 'width': 2.5, 'opacity': 0.9, 'line-style': 'dashed' },
+  },
+  // === Data Flow Perspective ===
+  {
+    selector: 'node[dataRole = "entry"]',
+    style: { 'background-color': '#0f3d1e', 'border-color': '#22c55e', 'shape': 'round-triangle', 'shadow-blur': 10, 'shadow-color': '#22c55e', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[dataRole = "validation"]',
+    style: { 'background-color': '#3d3a0f', 'border-color': '#eab308', 'shape': 'diamond', 'shadow-blur': 10, 'shadow-color': '#eab308', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[dataRole = "transform"]',
+    style: { 'background-color': '#0f1e3d', 'border-color': '#3b82f6', 'shadow-blur': 10, 'shadow-color': '#3b82f6', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[dataRole = "storage"]',
+    style: { 'background-color': '#2d0f3d', 'border-color': '#a855f7', 'shape': 'barrel', 'shadow-blur': 10, 'shadow-color': '#a855f7', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[dataRole = "output"]',
+    style: { 'background-color': '#3d1f0f', 'border-color': '#f97316', 'shape': 'round-rectangle', 'shadow-blur': 10, 'shadow-color': '#f97316', 'shadow-opacity': 0.3 },
+  },
+  // === Security Perspective ===
+  {
+    selector: 'node[securityRole = "auth-provider"]',
+    style: { 'background-color': '#0f3d1e', 'border-color': '#22c55e', 'border-width': 3, 'shape': 'hexagon', 'shadow-blur': 15, 'shadow-color': '#22c55e', 'shadow-opacity': 0.4 },
+  },
+  {
+    selector: 'node[securityRole = "fully-protected"]',
+    style: { 'background-color': '#112240', 'border-color': '#3b82f6', 'border-width': 2 },
+  },
+  {
+    selector: 'node[securityRole = "partially-protected"]',
+    style: { 'background-color': '#3d2f0f', 'border-color': '#f59e0b', 'border-width': 3, 'border-style': 'dashed' },
+  },
+  {
+    selector: 'node[?isSecurityRisk]',
+    style: { 'background-color': '#3b1111', 'border-color': '#ef4444', 'border-width': 3, 'shadow-blur': 20, 'shadow-color': '#ef4444', 'shadow-opacity': 0.6 },
+  },
+  // === State Management Perspective ===
+  {
+    selector: 'node[stateRole = "store"]',
+    style: { 'background-color': '#2d0f3d', 'border-color': '#a855f7', 'border-width': 4, 'shape': 'round-rectangle', 'shadow-blur': 20, 'shadow-color': '#a855f7', 'shadow-opacity': 0.5, 'width': 80, 'height': 80 },
+  },
+  {
+    selector: 'node[stateRole = "readwrite"]',
+    style: { 'background-color': '#3b1111', 'border-color': '#ef4444', 'border-width': 3, 'shadow-blur': 12, 'shadow-color': '#ef4444', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[stateRole = "reader"]',
+    style: { 'border-color': '#3b82f6', 'border-width': 2 },
+  },
+  {
+    selector: 'node[stateRole = "writer"]',
+    style: { 'border-color': '#ef4444', 'border-width': 2 },
+  },
+  {
+    selector: 'edge[?isStoreEdge]',
+    style: { 'line-color': '#a855f7', 'target-arrow-color': '#a855f7', 'width': 2.5, 'opacity': 0.8 },
+  },
+  // === Communication Perspective ===
+  {
+    selector: 'node[?isCommunicator]',
+    style: { 'border-color': '#06b6d4', 'border-width': 3, 'shadow-blur': 15, 'shadow-color': '#06b6d4', 'shadow-opacity': 0.4 },
+  },
+  // === Risk Heatmap (riskScore drives color) ===
+  {
+    selector: 'node[riskScore > 70]',
+    style: { 'background-color': '#5c1010', 'border-color': '#ef4444', 'border-width': 3, 'shadow-blur': 20, 'shadow-color': '#ef4444', 'shadow-opacity': 0.6 },
+  },
+  {
+    selector: 'node[riskScore > 40][riskScore <= 70]',
+    style: { 'background-color': '#3d2f0f', 'border-color': '#f59e0b', 'border-width': 2, 'shadow-blur': 10, 'shadow-color': '#f59e0b', 'shadow-opacity': 0.3 },
+  },
+  {
+    selector: 'node[riskScore > 0][riskScore <= 40]',
+    style: { 'border-color': '#22c55e', 'border-width': 2 },
+  },
+  // === Temporal (changeFrequency drives pulse) ===
+  {
+    selector: 'node[changeFrequency > 60]',
+    style: { 'background-color': '#5c1010', 'border-color': '#ef4444', 'border-width': 3, 'shadow-blur': 18, 'shadow-color': '#ef4444', 'shadow-opacity': 0.5 },
+  },
+  {
+    selector: 'node[changeFrequency > 30][changeFrequency <= 60]',
+    style: { 'background-color': '#3d2f0f', 'border-color': '#f59e0b', 'border-width': 2, 'shadow-blur': 10, 'shadow-color': '#f59e0b', 'shadow-opacity': 0.3 },
+  },
 ];

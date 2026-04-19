@@ -10,7 +10,7 @@ export function useChat() {
     setChatLoading(true);
 
     try {
-      const { selectedNodeId, canvasSubMode } = useAppStore.getState();
+      const { selectedNodeId, canvasSubMode, activePerspective, focusedProject } = useAppStore.getState();
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -19,7 +19,9 @@ export function useChat() {
           history: chatMessages.slice(-10),
           activeFileId: selectedNodeId,
           mode: mode,
-          canvasSubMode: canvasSubMode
+          canvasSubMode: canvasSubMode,
+          perspectiveId: activePerspective,
+          focusedProject: focusedProject,
         }),
       });
 

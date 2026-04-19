@@ -54,6 +54,33 @@
   background: #111d33;
 }
 
+.portal-selector-wrapper {
+  margin: 0 4px;
+}
+
+.portal-select {
+  background: rgba(100, 255, 218, 0.05);
+  border: 1px solid rgba(100, 255, 218, 0.15);
+  color: #64ffda;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.portal-select:hover {
+  background: rgba(100, 255, 218, 0.1);
+  border-color: rgba(100, 255, 218, 0.3);
+}
+
+.portal-select option {
+  background: #0d1528;
+  color: #e2e8f0;
+}
+
 .lang-badges {
   display: flex;
   gap: 3px;
