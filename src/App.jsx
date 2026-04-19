@@ -4,11 +4,12 @@ import GraphCanvas from './components/GraphCanvas/GraphCanvas';
 import NodePanel from './components/NodePanel/NodePanel';
 import ChatPanel from './components/ChatPanel/ChatPanel';
 import LoadProject from './components/LoadProject/LoadProject';
+import CodeViewModal from './components/CodeViewModal/CodeViewModal';
 import useAppStore from './store/appStore';
 import { useWebSocket } from './hooks/useWebSocket';
 
 export default function App() {
-  const { projectLoaded } = useAppStore();
+  const { projectLoaded, isCanvasExpanded, isChatOpen, codeModalData } = useAppStore();
   useWebSocket();
 
   if (!projectLoaded) {
@@ -19,12 +20,13 @@ export default function App() {
     <div className="app">
       <Toolbar />
       <div className="main-area">
-        <div className="canvas-and-chat">
+        <div className={`canvas-and-chat ${isCanvasExpanded ? 'expanded' : ''}`}>
           <GraphCanvas />
-          <ChatPanel />
+          {isChatOpen && <ChatPanel />}
         </div>
-        <NodePanel />
+        {!isCanvasExpanded && <NodePanel />}
       </div>
+      {codeModalData && <CodeViewModal />}
     </div>
   );
 }

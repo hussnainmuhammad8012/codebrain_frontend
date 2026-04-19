@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import cytoscape from 'cytoscape';
 import dagre from 'cytoscape-dagre';
 import useAppStore from '../../store/appStore';
@@ -12,8 +12,10 @@ export default function GraphCanvas() {
   const containerRef = useRef(null);
   const cyRef = useRef(null);
 
-  const { nodes, edges, selectedNodeId, impactData, layoutName, searchResults, searchQuery } = useAppStore();
+  const { nodes, edges, selectedNodeId, impactData, layoutName, searchResults, searchQuery, isCanvasExpanded } = useAppStore();
   const { selectNodeAndFetch, fetchImpact } = useGraph();
+
+  const [tooltip, setTooltip] = useState({ visible: false, x: 0, y: 0, content: '' });
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -34,22 +36,67 @@ export default function GraphCanvas() {
       const nodeId = evt.target.id();
       selectNodeAndFetch(nodeId);
       fetchImpact(nodeId);
+      setTooltip({ visible: false, x: 0, y: 0, content: '' });
     });
 
     cyRef.current.on('tap', (evt) => {
       if (evt.target === cyRef.current) {
         useAppStore.getState().selectNode(null);
         clearImpactClasses();
+        setTooltip({ visible: false, x: 0, y: 0, content: '' });
       }
     });
 
+    cyRef.current.on('mouseover', 'edge', (evt) => {
+      const edge = evt.target;
+      const sourceId = edge.data('source');
+      const targetId = edge.data('target');
+      const bounding = evt.renderedPosition; // Use rendered position for relative-to-container coordinate
+      setTooltip({
+        visible: true,
+        x: bounding.x + 20,
+        y: bounding.y - 10,
+        content: `Depends on: ${targetId.split('/').pop()}`,
+        source: sourceId.split('/').pop(),
+        target: targetId.split('/').pop()
+      });
+    });
+
+    cyRef.current.on('mouseout', 'edge', () => {
+      setTooltip({ visible: false, x: 0, y: 0, content: '' });
+    });
+
+    window.downloadGraphImage = (type) => {
+      if (cyRef.current) {
+        const pngData = type === 'full' 
+          ? cyRef.current.png({ full: true, bg: '#0a0f1e' })
+          : cyRef.current.png({ full: false, bg: '#0a0f1e' });
+          
+        const a = document.createElement('a');
+        a.href = pngData;
+        a.download = `codebrain-graph-${type}-${Date.now()}.png`;
+        a.click();
+      }
+    };
+
     return () => {
       if (cyRef.current) {
+// Replace up to the end line the user provided
         cyRef.current.destroy();
         cyRef.current = null;
       }
+      delete window.downloadGraphImage;
     };
   }, []);
+
+  useEffect(() => {
+    if (cyRef.current) {
+      setTimeout(() => {
+        cyRef.current.resize();
+        cyRef.current.fit();
+      }, 300); // 300ms matches the CSS transition duration
+    }
+  }, [isCanvasExpanded]);
 
   useEffect(() => {
     if (!cyRef.current || !nodes.length) return;
@@ -204,6 +251,20 @@ export default function GraphCanvas() {
 
   return (
     <div className="graph-canvas-container">
+      {tooltip.visible && (
+        <div 
+          className="edge-hover-tooltip"
+          style={{ left: tooltip.x, top: tooltip.y }}
+        >
+          <div className="edge-tooltip-header">Relation Path</div>
+          <div className="edge-tooltip-body">
+            <span className="source-node">{tooltip.source}</span>
+            <span className="relation-text">imports</span>
+            <span className="target-node">{tooltip.target}</span>
+          </div>
+          <div className="edge-tooltip-hint">Click a node to view full details</div>
+        </div>
+      )}
       <div ref={containerRef} className="graph-canvas" />
     </div>
   );

@@ -41,6 +41,17 @@ const useAppStore = create((set, get) => ({
   // Architecture Decisions
   decisions: [],
 
+  // New UI states
+  isCanvasExpanded: false,
+  isChatOpen: false,
+  codeModalData: null,
+  canvasSubMode: 'full', // 'active' or 'full'
+
+  setCanvasExpanded: (val) => set({ isCanvasExpanded: val }),
+  setChatOpen: (val) => set({ isChatOpen: val }),
+  setCodeModalData: (data) => set({ codeModalData: data }),
+  setCanvasSubMode: (mode) => set({ canvasSubMode: mode }),
+
   setLoading: (val) => set({ isLoading: val }),
 
   setProjectLoaded: (projectId, projectPath, projectName, sourceType = 'local', status = '', goal = '') => set({

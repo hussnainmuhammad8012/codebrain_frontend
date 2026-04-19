@@ -4,18 +4,22 @@ import useAppStore from '../store/appStore';
 export function useChat() {
   const { addChatMessage, setChatLoading, chatMessages, setLastProviderUsed } = useAppStore();
 
-  const sendMessage = useCallback(async (text) => {
+  const sendMessage = useCallback(async (text, mode = 'file') => {
     const userMessage = { role: 'user', content: text, timestamp: Date.now() };
     addChatMessage(userMessage);
     setChatLoading(true);
 
     try {
+      const { selectedNodeId, canvasSubMode } = useAppStore.getState();
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: text,
           history: chatMessages.slice(-10),
+          activeFileId: selectedNodeId,
+          mode: mode,
+          canvasSubMode: canvasSubMode
         }),
       });
 

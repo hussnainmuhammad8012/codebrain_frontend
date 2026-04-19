@@ -343,3 +343,43 @@
   background: linear-gradient(135deg, #1f5d4a, #145540);
   box-shadow: 0 0 20px #64ffda22;
 }
+
+.download-dropdown-container {
+  position: relative;
+}
+
+.download-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 5px;
+  background: #0d1528;
+  border: 1px solid #1f2e47;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  min-width: 220px;
+  z-index: 2000;
+  overflow: hidden;
+}
+
+.download-item {
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #c8d8ec;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.download-item:hover {
+  background: #1a2744;
+  color: #64ffda;
+}
+
+.toolbar-btn.active {
+  background: #1a2744;
+  color: #64ffda;
+  border-color: #64ffda;
+}

@@ -134,6 +134,17 @@
   color: #64ffda;
 }
 
+.selectable-code {
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+  border-radius: 4px;
+}
+
+.selectable-code:hover {
+  background: rgba(100, 255, 218, 0.1);
+  color: #64ffda;
+}
+
 .stat-label {
   font-size: 9px;
   color: #6a7d9b;

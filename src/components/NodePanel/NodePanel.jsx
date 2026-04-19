@@ -13,7 +13,7 @@ const langLabels = {
 };
 
 export default function NodePanel() {
-  const { selectedNodeId, selectedNodeData, impactData, isImpactLoading } = useAppStore();
+  const { selectedNodeId, selectedNodeData, impactData, isImpactLoading, setCodeModalData } = useAppStore();
   const { fetchImpact } = useGraph();
 
   if (!selectedNodeId) {
@@ -26,19 +26,34 @@ export default function NodePanel() {
 
   const node = selectedNodeData?.node;
 
+  const handleOpenCode = (title, startLine, endLine) => {
+    if (!node || !node.codeContent) {
+      alert("Code content not available. Make sure the backend serves it.");
+      return;
+    }
+    setCodeModalData({
+      title: `${node.label} - ${title}`,
+      content: node.codeContent,
+      startLine,
+      endLine
+    });
+  };
+
   return (
     <div className="node-panel">
       {node ? (
         <>
           <div className="node-panel-header">
             <Code size={16} />
-            <span className="node-label">{node.label}</span>
+            <span className="node-label selectable-code" onClick={() => handleOpenCode('Full File', 1)}>
+              {node.label}
+            </span>
             <span className={`language-badge lang-${node.language}`}>
               {langLabels[node.language] || node.language}
             </span>
           </div>
 
-          <div className="node-path">{node.relativePath}</div>
+          <div className="node-path selectable-code" onClick={() => handleOpenCode('Full File', 1)}>{node.relativePath}</div>
 
           {node.domain && (
             <div className="node-domain">
@@ -59,7 +74,7 @@ export default function NodePanel() {
           )}
 
           <div className="node-stats">
-            <div className="stat-item">
+            <div className="stat-item selectable-code" onClick={() => handleOpenCode('Lines', 1)}>
               <span className="stat-value">{node.linesOfCode}</span>
               <span className="stat-label">lines</span>
             </div>
@@ -89,7 +104,7 @@ export default function NodePanel() {
               <h4><SquareFunction size={12} /> Functions</h4>
               <ul className="function-list">
                 {node.functions.map((fn, i) => (
-                  <li key={i}>
+                  <li key={i} className="selectable-code" onClick={() => handleOpenCode(`Function: ${fn.name}`, fn.startLine, fn.endLine)}>
                     <span className="fn-name">{fn.name}</span>
                     <span className="fn-lines">L{fn.startLine}-{fn.endLine}</span>
                   </li>
@@ -103,7 +118,7 @@ export default function NodePanel() {
               <h4><Package size={12} /> Exports</h4>
               <ul className="export-list">
                 {node.exports.map((exp, i) => (
-                  <li key={i}>
+                  <li key={i} className="selectable-code" onClick={() => handleOpenCode(`Export: ${exp.name}`, exp.startLine, exp.endLine)}>
                     <span className={`export-type ${exp.type}`}>{exp.type}</span>
                     <span className="export-name">{exp.name}</span>
                   </li>
@@ -117,7 +132,7 @@ export default function NodePanel() {
               <h4><Code size={12} /> Classes</h4>
               <ul className="export-list">
                 {node.classes.map((cls, i) => (
-                  <li key={i}>
+                  <li key={i} className="selectable-code" onClick={() => handleOpenCode(`Class: ${cls.name}`, cls.startLine, cls.endLine)}>
                     <span className="export-type named">class</span>
                     <span className="export-name">{cls.name}</span>
                     <span className="fn-lines">L{cls.startLine}-{cls.endLine}</span>

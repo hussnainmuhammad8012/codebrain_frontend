@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Search, RefreshCw, Wifi, WifiOff, Download, Info, Save, X, Zap, Shield } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Search, RefreshCw, Wifi, WifiOff, Download, Info, Save, X, Zap, Shield, Maximize, Minimize, MessageSquare, ChevronDown, Image as ImageIcon, FileJson } from 'lucide-react';
 import useAppStore from '../../store/appStore';
 import { useGraph } from '../../hooks/useGraph';
 import './Toolbar.css';
@@ -17,13 +17,28 @@ export default function Toolbar() {
     projectName, sourceType, projectLoaded, wsConnected, stats,
     searchQuery, setSearchQuery, setLayoutName, layoutName,
     status, goal, gatewayStatus, lastProviderUsed,
+    isCanvasExpanded, setCanvasExpanded, isChatOpen, setChatOpen,
+    selectedNodeData, impactData
   } = useAppStore();
   const { fetchGraph, updateProjectInfo, downloadBrain, fetchGatewayStatus, resetGateway } = useGraph();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isGatewayOpen, setIsGatewayOpen] = useState(false);
+  const [isDownloadOpen, setIsDownloadOpen] = useState(false);
   const [localStatus, setLocalStatus] = useState(status);
   const [localGoal, setLocalGoal] = useState(goal);
+  
+  const downloadRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (downloadRef.current && !downloadRef.current.contains(event.target)) {
+        setIsDownloadOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     if (projectLoaded) {
@@ -110,17 +125,64 @@ export default function Toolbar() {
               <option value="circle">Circle</option>
             </select>
 
+            <button className={`toolbar-btn ${isChatOpen ? 'active' : ''}`} onClick={() => setChatOpen(!isChatOpen)} title="Toggle Chat Panel">
+              <MessageSquare size={14} />
+            </button>
+
             <button className="toolbar-btn" onClick={openModal} title="Project Info">
               <Info size={14} />
             </button>
 
-            <button className="toolbar-btn" onClick={downloadBrain} title="Download Brain (AI Handoff)">
-              <Download size={14} />
-            </button>
+            <div className="download-dropdown-container" ref={downloadRef}>
+              <button className="toolbar-btn" onClick={() => setIsDownloadOpen(!isDownloadOpen)} title="Download Options">
+                <Download size={14} />
+                <ChevronDown size={10} style={{ marginLeft: 2 }} />
+              </button>
+              {isDownloadOpen && (
+                <div className="download-menu">
+                  <div className="download-item" onClick={downloadBrain}>
+                    <FileJson size={14} /> Download Brain (Original)
+                  </div>
+                  <div className="download-item" onClick={() => {
+                    setIsDownloadOpen(false);
+                    if (window.downloadGraphImage) window.downloadGraphImage('full');
+                  }}>
+                    <ImageIcon size={14} /> Export full Canvas as PNG
+                  </div>
+                  <div className="download-item" onClick={() => {
+                    setIsDownloadOpen(false);
+                    if (window.downloadGraphImage) window.downloadGraphImage('context');
+                  }}>
+                    <ImageIcon size={14} /> Export context Canvas as PNG
+                  </div>
+                  <div className="download-item" onClick={() => {
+                    setIsDownloadOpen(false);
+                    const aiData = {
+                      selectedNode: selectedNodeData?.node,
+                      impact: impactData,
+                      metadata: stats
+                    };
+                    const blob = new Blob([JSON.stringify(aiData, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `codebrain-context-${Date.now()}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}>
+                    <FileJson size={14} /> Export context for AI
+                  </div>
+                </div>
+              )}
+            </div>
 
             <button className="toolbar-btn" onClick={() => setIsGatewayOpen(true)} title="AI Gateway Status">
               <Zap size={14} />
               <span className="gateway-count">{availableProviders}/{totalProviders}</span>
+            </button>
+
+            <button className="toolbar-btn" onClick={() => setCanvasExpanded(!isCanvasExpanded)} title={isCanvasExpanded ? "Collapse Canvas" : "Expand Canvas"}>
+              {isCanvasExpanded ? <Minimize size={14} /> : <Maximize size={14} />}
             </button>
 
             <button className="toolbar-btn" onClick={fetchGraph} title="Refresh graph">
